@@ -3,6 +3,7 @@ import curses
 import sys
 from scanner import scan_binaries, filter_commands
 from ui.grid import GridView
+from ui.search import SearchBar
 
 
 def main(stdscr: curses.window) -> None:
@@ -14,19 +15,28 @@ def main(stdscr: curses.window) -> None:
     all_commands = filter_commands(scan_binaries())
 
     grid = GridView(stdscr)
+    search = SearchBar()
 
     while True:
+        filtered = search.filter(all_commands)
+        grid.clamp_cursor(len(filtered))
+
         stdscr.clear()
-        grid.draw(all_commands)
-        h, w = stdscr.getmaxyx()
-        stdscr.addstr(h - 1, 0, "  q: sair  |  ←↑↓→: navegar")
+        grid.draw(filtered)
+        search.draw(stdscr)
         stdscr.refresh()
 
         key = stdscr.getch()
-        if key == ord("q"):
+
+        if key == ord("q") and not search.active and not search.query:
             break
-        elif key in (curses.KEY_UP, curses.KEY_DOWN, curses.KEY_LEFT, curses.KEY_RIGHT):
-            grid.handle_key(key, all_commands)
+
+        if key in (curses.KEY_UP, curses.KEY_DOWN, curses.KEY_LEFT, curses.KEY_RIGHT):
+            grid.handle_key(key, filtered)
+        else:
+            consumed = search.handle_key(key)
+            if consumed:
+                grid.cursor = 0
 
 
 if __name__ == "__main__":
