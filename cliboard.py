@@ -2,6 +2,7 @@
 import curses
 import sys
 from scanner import scan_binaries, filter_commands
+from ui.grid import GridView
 
 
 def main(stdscr: curses.window) -> None:
@@ -10,19 +11,17 @@ def main(stdscr: curses.window) -> None:
     stdscr.addstr(0, 0, "Escaneando programas instalados...")
     stdscr.refresh()
 
-    commands = filter_commands(scan_binaries())
+    all_commands = filter_commands(scan_binaries())
 
-    if not commands:
-        stdscr.clear()
-        stdscr.addstr(0, 0, "Nenhum programa encontrado. Pressione qualquer tecla para sair.")
-        stdscr.getch()
-        return
-
-    stdscr.clear()
-    stdscr.addstr(0, 0, f"{len(commands)} programas encontrados. Pressione q para sair.")
-    stdscr.refresh()
+    grid = GridView(stdscr)
 
     while True:
+        stdscr.clear()
+        grid.draw(all_commands)
+        h, w = stdscr.getmaxyx()
+        stdscr.addstr(h - 1, 0, "  q: sair  |  Enter: detalhes  |  ←↑↓→: navegar")
+        stdscr.refresh()
+
         key = stdscr.getch()
         if key == ord("q"):
             break
