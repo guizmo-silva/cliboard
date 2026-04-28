@@ -19,7 +19,7 @@ def main(stdscr: curses.window) -> None:
         stdscr.clear()
         grid.draw(all_commands)
         h, w = stdscr.getmaxyx()
-        stdscr.addstr(h - 1, 0, "  q: sair  |  Enter: detalhes  |  ←↑↓→: navegar")
+        stdscr.addstr(h - 1, 0, "  q: sair")
         stdscr.refresh()
 
         key = stdscr.getch()
