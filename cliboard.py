@@ -4,6 +4,7 @@ import sys
 from scanner import scan_binaries, filter_commands
 from ui.grid import GridView
 from ui.search import SearchBar
+from ui.detail import DetailView
 
 
 def main(stdscr: curses.window) -> None:
@@ -41,7 +42,8 @@ def main(stdscr: curses.window) -> None:
         if key == ord("q") and not search.active and not search.query:
             break
         elif key in (curses.KEY_ENTER, 10, 13):
-            pass  # placeholder para Task 12
+            if selected:
+                DetailView(stdscr, selected).run()
         elif key in (curses.KEY_UP, curses.KEY_DOWN, curses.KEY_LEFT, curses.KEY_RIGHT):
             grid.handle_key(key, filtered)
         else:
