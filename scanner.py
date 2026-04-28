@@ -14,8 +14,10 @@ class Command:
 
 SCAN_DIRS = [
     Path.home() / ".local/bin",
+    Path.home() / "go" / "bin",
+    Path.home() / ".cargo" / "bin",
+    Path.home() / ".npm" / "bin",
     Path("/usr/local/bin"),
-    Path("/usr/bin"),
 ]
 
 
@@ -71,10 +73,6 @@ def filter_by_prefix(commands: list[Command]) -> list[Command]:
 
 def filter_commands(commands: list[Command]) -> list[Command]:
     candidates = filter_by_prefix(commands)
-    result = []
     for cmd in candidates:
-        desc = get_man_description(cmd.name)
-        if desc:
-            cmd.description = desc
-            result.append(cmd)
-    return result
+        cmd.description = get_man_description(cmd.name)
+    return candidates

@@ -119,7 +119,7 @@ def test_filter_commands_includes_commands_with_man_page(tmp_path):
     assert matched.description == "recursively search files"
 
 
-def test_filter_commands_excludes_commands_without_man_page(tmp_path):
+def test_filter_commands_includes_commands_without_man_page(tmp_path):
     fake = tmp_path / "obscuretool"
     fake.write_text("#!/bin/sh")
     fake.chmod(0o755)
@@ -128,7 +128,9 @@ def test_filter_commands_excludes_commands_without_man_page(tmp_path):
         with patch("scanner.get_man_description", return_value=""):
             result = filter_commands(scan_binaries())
 
-    assert not any(c.name == "obscuretool" for c in result)
+    assert any(c.name == "obscuretool" for c in result)
+    matched = next(c for c in result if c.name == "obscuretool")
+    assert matched.description == ""
 
 
 def test_filter_commands_still_excludes_system_prefixes(tmp_path):
