@@ -75,7 +75,7 @@ class GridView:
         count = len(commands)
         if count == 0:
             return
-        h, w = self.stdscr.getmaxyx()
+        _, w = self.stdscr.getmaxyx()
         layout = calculate_layout(commands, w)
 
         if key == curses.KEY_RIGHT:
