@@ -30,3 +30,34 @@ def scan_binaries() -> list[Command]:
                 seen.add(p.name)
                 commands.append(Command(name=p.name, path=p))
     return commands
+
+
+EXCLUDED_PREFIXES: tuple[str, ...] = (
+    "x86_64-", "aarch64-", "arm-", "i686-", "i386-",  # cross-compile
+    "dh_",                                               # debhelper
+    "systemd-",                                          # systemd internals
+    "dbus-",                                             # dbus internals
+    "gtk-update-", "gdk-", "gdbus",                     # GTK internals
+    "glib-", "gio-",                                    # GLib internals
+    "llvm-", "clang-",                                  # versioned llvm tools
+    "python3.",                                          # python3.11, python3.12...
+    "perl5.", "pod2",                                   # perl internals
+    "pkg-config-",                                      # pkg-config variants
+)
+
+EXCLUDED_EXACT: frozenset[str] = frozenset({
+    "ld", "as", "ar", "nm", "objdump", "objcopy",      # binutils
+    "strip", "strings", "size", "ranlib", "addr2line",
+    "ld.bfd", "ld.gold",
+})
+
+
+def filter_by_prefix(commands: list[Command]) -> list[Command]:
+    result = []
+    for cmd in commands:
+        if cmd.name in EXCLUDED_EXACT:
+            continue
+        if any(cmd.name.startswith(p) for p in EXCLUDED_PREFIXES):
+            continue
+        result.append(cmd)
+    return result

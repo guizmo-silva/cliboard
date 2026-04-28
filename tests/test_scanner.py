@@ -64,3 +64,38 @@ def test_scan_binaries_skips_missing_dirs(tmp_path):
         result = scan_binaries()
 
     assert result == []
+
+
+from scanner import filter_by_prefix
+
+
+def test_filter_excludes_cross_compile_prefix():
+    cmds = [Command("x86_64-linux-gnu-gcc", Path("/usr/bin/x86_64-linux-gnu-gcc"))]
+    assert filter_by_prefix(cmds) == []
+
+
+def test_filter_excludes_dh_prefix():
+    cmds = [Command("dh_auto_build", Path("/usr/bin/dh_auto_build"))]
+    assert filter_by_prefix(cmds) == []
+
+
+def test_filter_excludes_systemd_prefix():
+    cmds = [Command("systemd-run", Path("/usr/bin/systemd-run"))]
+    assert filter_by_prefix(cmds) == []
+
+
+def test_filter_keeps_user_facing_commands():
+    cmds = [
+        Command("git", Path("/usr/bin/git")),
+        Command("curl", Path("/usr/bin/curl")),
+        Command("python3", Path("/usr/bin/python3")),
+    ]
+    result = filter_by_prefix(cmds)
+    names = [c.name for c in result]
+    assert "git" in names
+    assert "curl" in names
+
+
+def test_filter_excludes_exact_known_internals():
+    cmds = [Command("ld", Path("/usr/bin/ld"))]
+    assert filter_by_prefix(cmds) == []
