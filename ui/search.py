@@ -1,5 +1,10 @@
 # ui/search.py
+from __future__ import annotations
 import curses
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from scanner import Command
 
 
 class SearchBar:
@@ -7,7 +12,7 @@ class SearchBar:
         self.query: str = ""
         self.active: bool = False
 
-    def filter(self, commands: list) -> list:
+    def filter(self, commands: list[Command]) -> list[Command]:
         if not self.query:
             return commands
         q = self.query.lower()
