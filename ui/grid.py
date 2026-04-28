@@ -48,6 +48,7 @@ class GridView:
     def __init__(self, stdscr: "curses.window") -> None:
         self.stdscr = stdscr
         self.cursor: int = 0
+        self.scroll_offset: int = 0  # primeira linha de botões visível
 
     def draw(self, commands: list[Command], reserved_bottom: int = 2) -> None:
         if not commands:
@@ -55,14 +56,25 @@ class GridView:
         h, w = self.stdscr.getmaxyx()
         layout = calculate_layout(commands, w)
         available_h = h - reserved_bottom
+        row_height = layout.button_height + 1
+        visible_rows = max(1, available_h // row_height)
+
+        # Sincroniza scroll para manter o cursor visível
+        cursor_row = self.cursor // layout.cols
+        if cursor_row < self.scroll_offset:
+            self.scroll_offset = cursor_row
+        elif cursor_row >= self.scroll_offset + visible_rows:
+            self.scroll_offset = cursor_row - visible_rows + 1
 
         for idx, cmd in enumerate(commands):
             row = idx // layout.cols
+            if row < self.scroll_offset:
+                continue
             col = idx % layout.cols
-            y = row * (layout.button_height + 1)
+            y = (row - self.scroll_offset) * row_height
             x = col * (layout.button_width + COL_GAP)
             if y + layout.button_height > available_h:
-                break  # não renderiza fora da tela
+                break
             draw_button(
                 self.stdscr, y, x, layout.button_width,
                 cmd.name, selected=(idx == self.cursor),

@@ -24,9 +24,14 @@ class SearchBar:
             self.active = True
             return True
         if not self.active:
-            # modo de busca direta: qualquer letra começa a busca
             if 32 <= key <= 126:
                 self.query += chr(key)
+                return True
+            if key in (curses.KEY_BACKSPACE, 127, 8):
+                self.query = self.query[:-1]
+                return True
+            if key == 27:  # Esc
+                self.query = ""
                 return True
             return False
         # modo ativo com /

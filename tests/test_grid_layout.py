@@ -31,7 +31,7 @@ def test_calculate_layout_adapts_to_narrow_terminal():
 def test_calculate_layout_button_width_capped():
     long_name = "a" * 40
     layout = calculate_layout(_cmds([long_name]), term_width=80)
-    assert layout.button_width <= 26  # cap at 24 chars visible + 2 border
+    assert layout.button_width <= 26  # cap at 22 chars visible + 4 (2 borders + 2 padding)
 
 
 def test_calculate_layout_empty_list():

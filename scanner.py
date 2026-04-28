@@ -25,7 +25,11 @@ def scan_binaries() -> list[Command]:
     for dir_path in SCAN_DIRS:
         if not dir_path.exists():
             continue
-        for p in sorted(dir_path.iterdir()):
+        try:
+            entries = sorted(dir_path.iterdir())
+        except PermissionError:
+            continue
+        for p in entries:
             if p.name in seen:
                 continue
             if p.is_file() and os.access(p, os.X_OK):
