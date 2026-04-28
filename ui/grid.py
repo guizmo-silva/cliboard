@@ -70,3 +70,24 @@ class GridView:
 
     def clamp_cursor(self, count: int) -> None:
         self.cursor = max(0, min(self.cursor, count - 1))
+
+    def handle_key(self, key: int, commands: list[Command]) -> None:
+        count = len(commands)
+        if count == 0:
+            return
+        h, w = self.stdscr.getmaxyx()
+        layout = calculate_layout(commands, w)
+
+        if key == curses.KEY_RIGHT:
+            self.cursor = min(self.cursor + 1, count - 1)
+        elif key == curses.KEY_LEFT:
+            self.cursor = max(self.cursor - 1, 0)
+        elif key == curses.KEY_DOWN:
+            self.cursor = min(self.cursor + layout.cols, count - 1)
+        elif key == curses.KEY_UP:
+            self.cursor = max(self.cursor - layout.cols, 0)
+
+    def selected(self, commands: list[Command]) -> "Command | None":
+        if not commands or self.cursor >= len(commands):
+            return None
+        return commands[self.cursor]

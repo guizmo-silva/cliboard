@@ -19,12 +19,14 @@ def main(stdscr: curses.window) -> None:
         stdscr.clear()
         grid.draw(all_commands)
         h, w = stdscr.getmaxyx()
-        stdscr.addstr(h - 1, 0, "  q: sair")
+        stdscr.addstr(h - 1, 0, "  q: sair  |  ←↑↓→: navegar")
         stdscr.refresh()
 
         key = stdscr.getch()
         if key == ord("q"):
             break
+        elif key in (curses.KEY_UP, curses.KEY_DOWN, curses.KEY_LEFT, curses.KEY_RIGHT):
+            grid.handle_key(key, all_commands)
 
 
 if __name__ == "__main__":
