@@ -15,12 +15,14 @@ class DetailView:
         lines = output.splitlines()
 
         while True:
+            h, _ = self.stdscr.getmaxyx()
+            max_scroll = max(0, len(lines) - (h - 2))
             self._draw(lines)
             key = self.stdscr.getch()
             if key in (ord("q"), 27, curses.KEY_BACKSPACE):
                 break
             elif key in (curses.KEY_DOWN, ord("j")):
-                self.scroll = min(self.scroll + 1, max(0, len(lines) - 1))
+                self.scroll = min(self.scroll + 1, max_scroll)
             elif key in (curses.KEY_UP, ord("k")):
                 self.scroll = max(self.scroll - 1, 0)
 
@@ -28,8 +30,10 @@ class DetailView:
         self.stdscr.clear()
         h, w = self.stdscr.getmaxyx()
         header = f"  {self.command.name} --help  (q/Esc: voltar  ↑↓/jk: rolar)"
+        if len(header) > w - 1:
+            header = header[:w - 4] + "..."
         try:
-            self.stdscr.addstr(0, 0, header[:w - 1], curses.A_REVERSE)
+            self.stdscr.addstr(0, 0, header, curses.A_REVERSE)
         except curses.error:
             pass
 
