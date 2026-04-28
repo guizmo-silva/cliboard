@@ -99,3 +99,45 @@ def test_filter_keeps_user_facing_commands():
 def test_filter_excludes_exact_known_internals():
     cmds = [Command("ld", Path("/usr/bin/ld"))]
     assert filter_by_prefix(cmds) == []
+
+
+from unittest.mock import patch
+from scanner import filter_commands
+
+
+def test_filter_commands_includes_commands_with_man_page(tmp_path):
+    fake = tmp_path / "ripgrep"
+    fake.write_text("#!/bin/sh")
+    fake.chmod(0o755)
+
+    with patch("scanner.SCAN_DIRS", [tmp_path]):
+        with patch("scanner.get_man_description", return_value="recursively search files"):
+            result = filter_commands(scan_binaries())
+
+    assert any(c.name == "ripgrep" for c in result)
+    matched = next(c for c in result if c.name == "ripgrep")
+    assert matched.description == "recursively search files"
+
+
+def test_filter_commands_excludes_commands_without_man_page(tmp_path):
+    fake = tmp_path / "obscuretool"
+    fake.write_text("#!/bin/sh")
+    fake.chmod(0o755)
+
+    with patch("scanner.SCAN_DIRS", [tmp_path]):
+        with patch("scanner.get_man_description", return_value=""):
+            result = filter_commands(scan_binaries())
+
+    assert not any(c.name == "obscuretool" for c in result)
+
+
+def test_filter_commands_still_excludes_system_prefixes(tmp_path):
+    fake = tmp_path / "x86_64-linux-gnu-gcc"
+    fake.write_text("#!/bin/sh")
+    fake.chmod(0o755)
+
+    with patch("scanner.SCAN_DIRS", [tmp_path]):
+        with patch("scanner.get_man_description", return_value="GNU C compiler"):
+            result = filter_commands(scan_binaries())
+
+    assert not any(c.name == "x86_64-linux-gnu-gcc" for c in result)

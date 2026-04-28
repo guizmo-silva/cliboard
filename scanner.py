@@ -2,6 +2,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from utils import get_man_description
+
 
 @dataclass
 class Command:
@@ -60,4 +62,15 @@ def filter_by_prefix(commands: list[Command]) -> list[Command]:
         if any(cmd.name.startswith(p) for p in EXCLUDED_PREFIXES):
             continue
         result.append(cmd)
+    return result
+
+
+def filter_commands(commands: list[Command]) -> list[Command]:
+    candidates = filter_by_prefix(commands)
+    result = []
+    for cmd in candidates:
+        desc = get_man_description(cmd.name)
+        if desc:
+            cmd.description = desc
+            result.append(cmd)
     return result
