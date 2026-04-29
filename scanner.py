@@ -1,8 +1,9 @@
 import os
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from utils import get_man_description
+from utils import get_man_description, get_pkg_description
 
 
 @dataclass
@@ -20,15 +21,28 @@ SCAN_DIRS = [
     Path("/usr/local/bin"),
 ]
 
+PINS_FILE = Path.home() / ".config" / "cliboard" / "pins.txt"
+
+
+def load_pins() -> list[str]:
+    if not PINS_FILE.exists():
+        return []
+    try:
+        lines = PINS_FILE.read_text().splitlines()
+        return [s for l in lines if (s := l.strip()) and not s.startswith("#")]
+    except OSError:
+        return []
+
 
 def scan_binaries() -> list[Command]:
     seen: set[str] = set()
     commands: list[Command] = []
+
     for dir_path in SCAN_DIRS:
         if not dir_path.exists():
             continue
         try:
-            entries = sorted(dir_path.iterdir())
+            entries = dir_path.iterdir()
         except PermissionError:
             continue
         for p in entries:
@@ -37,7 +51,16 @@ def scan_binaries() -> list[Command]:
             if p.is_file() and os.access(p, os.X_OK):
                 seen.add(p.name)
                 commands.append(Command(name=p.name, path=p))
-    return commands
+
+    for name in load_pins():
+        if name in seen:
+            continue
+        found = shutil.which(name)
+        if found:
+            seen.add(name)
+            commands.append(Command(name=name, path=Path(found)))
+
+    return sorted(commands, key=lambda c: c.name.lower())
 
 
 EXCLUDED_PREFIXES: tuple[str, ...] = (
@@ -54,6 +77,7 @@ EXCLUDED_PREFIXES: tuple[str, ...] = (
 )
 
 EXCLUDED_EXACT: frozenset[str] = frozenset({
+    "cliboard",
     "ld", "as", "ar", "nm", "objdump", "objcopy",      # binutils
     "strip", "strings", "size", "ranlib", "addr2line",
     "ld.bfd", "ld.gold",
@@ -71,8 +95,11 @@ def filter_by_prefix(commands: list[Command]) -> list[Command]:
     return result
 
 
-def filter_commands(commands: list[Command]) -> list[Command]:
+def filter_commands(commands: list[Command], progress_cb=None) -> list[Command]:
     candidates = filter_by_prefix(commands)
-    for cmd in candidates:
-        cmd.description = get_man_description(cmd.name)
+    total = len(candidates)
+    for i, cmd in enumerate(candidates):
+        if progress_cb:
+            progress_cb(i + 1, total)
+        cmd.description = get_man_description(cmd.name) or get_pkg_description(str(cmd.path))
     return candidates

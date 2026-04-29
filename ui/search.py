@@ -1,6 +1,6 @@
-# ui/search.py
 from __future__ import annotations
 import curses
+from i18n import t
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -52,7 +52,7 @@ class SearchBar:
         if self.query:
             label = f" / {self.query}_"
         else:
-            label = "  q: sair  |  ←↑↓→: navegar  |  /: buscar"
+            label = t("hint")
         try:
             win.addstr(y, 0, label[:w - 1].ljust(w - 1))
         except curses.error:
